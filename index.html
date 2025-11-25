@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criador de Músicas Automáticas - Anos 90</title>
+    <style>
+        /* Estilos gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: #000;
+            color: #0ff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Fundo animado */
+        #background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #000, #111, #222, #000);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Cabeçalho */
+        header {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 3px solid #0ff;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            box-shadow: 0 0 15px #0ff;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px #0ff; }
+            to { box-shadow: 0 0 20px #0ff, 0 0 30px #0ff; }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+            margin-bottom: 10px;
+            color: #ff0;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #f0f;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px #f0f;
+        }
+
+        /* Painel de controle */
+        .control-panel {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #f0f;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 10px #f0f;
+        }
+
+        .style-selector {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            background: #000;
+            color: #0ff;
+            border: 2px solid #0ff;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select:hover {
+            box-shadow: 0 0 10px #0ff;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px solid;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 5px currentColor;
+            outline: none;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        #generateBtn {
+            background: #000;
+            color: #0f0;
+            border-color: #0f0;
+        }
+
+        #copyBtn {
+            background: #000;
+            color: #ff0;
+            border-color: #ff0;
+        }
+
+        #clearBtn {
+            background: #000;
+            color: #f00;
+            border-color: #f00;
+        }
+
+        /* Área de letra */
+        .lyrics-container {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 10px #ff0;
+            min-height: 300px;
+            text-align: left;
+        }
+
+        #lyrics {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            white-space: pre-line;
+            color: #fff;
+        }
+
+        /* Controles de áudio */
+        .audio-controls {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        .audio-controls h3 {
+            color: #0f0;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        .audio-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .audio-btn {
+            padding: 8px 15px;
+            font-size: 1rem;
+            background: #000;
+            color: #0ff;
+            border: 2px solid #0ff;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .audio-btn:hover {
+            box-shadow: 0 0 10px #0ff;
+        }
+
+        #volumeControl {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Rodapé */
+        footer {
+            margin-top: 30px;
+            padding: 10px;
+            font-size: 0.9rem;
+            color: #888;
+            border-top: 1px solid #444;
+        }
+
+        /* Animações de loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading-dots {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .loading-dots div {
+            position: absolute;
+            top: 33px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #0ff;
+            animation-timing-function: cubic-bezier(0, 1, 1, 0);
+            box-shadow: 0 0 10px #0ff;
+        }
+
+        .loading-dots div:nth-child(1) {
+            left: 8px;
+            animation: loading-dots1 0.6s infinite;
+        }
+
+        .loading-dots div:nth-child(2) {
+            left: 8px;
+            animation: loading-dots2 0.6s infinite;
+        }
+
+        .loading-dots div:nth-child(3) {
+            left: 32px;
+            animation: loading-dots2 0.6s infinite;
+        }
+
+        .loading-dots div:nth-child(4) {
+            left: 56px;
+            animation: loading-dots3 0.6s infinite;
+        }
+
+        @keyframes loading-dots1 {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes loading-dots3 {
+            0% { transform: scale(1); }
+            100% { transform: scale(0); }
+        }
+
+        @keyframes loading-dots2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(24px, 0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fundo animado -->
+    <div id="background"></div>
+
+    <!-- Container principal -->
+    <div class="container">
+        <header>
+            <h1>CRIADOR DE MÚSICAS AUTOMÁTICAS</h1>
+            <h2>ESTILO ANOS 90 - GERE LETRAS AUTOMATICAMENTE!</h2>
+        </header>
+
+        <main>
+            <!-- Painel de controle -->
+            <section class="control-panel">
+                <div class="style-selector">
+                    <label for="musicStyle">ESCOLHA O ESTILO MUSICAL:</label>
+                    <select id="musicStyle">
+                        <option value="rock">ROCK</option>
+                        <option value="rap">RAP</option>
+                        <option value="funk">FUNK</option>
+                        <option value="pop">POP</option>
+                        <option value="eletronica">ELETRÔNICA</option>
+                        <option value="sertanejo">SERTANEJO</option>
+                        <option value="trap">TRAP</option>
+                        <option value="reggae">REGGAE</option>
+                        <option value="jazz">JAZZ</option>
+                        <option value="blues">BLUES</option>
+                    </select>
+                </div>
+
+                <div class="buttons">
+                    <button id="generateBtn">GERAR MÚSICA</button>
+                    <button id="copyBtn">COPIAR LETRA</button>
+                    <button id="clearBtn">LIMPAR</button>
+                </div>
+            </section>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="loading-dots">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+                <p>GERANDO MÚSICA...</p>
+            </div>
+
+            <!-- Área de letra -->
+            <section class="lyrics-container">
+                <div id="lyrics">
+                    SUA LETRA APARECERÁ AQUI...
+                </div>
+            </section>
+
+            <!-- Controles de áudio -->
+            <section class="audio-controls">
+                <h3>CONTROLES DE ÁUDIO</h3>
+                <div class="audio-buttons">
+                    <button class="audio-btn" id="playMusicBtn">TOCAR MÚSICA</button>
+                    <button class="audio-btn" id="stopMusicBtn">PARAR MÚSICA</button>
+                </div>
+                <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="0.5">
+            </section>
+        </main>
+
+        <footer>
+            <p>Criador de Músicas Automáticas © 1990 - 1999 | Estilo Retrô</p>
+        </footer>
+    </div>
+
+    <!-- Sons -->
+    <audio id="clickSound" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=="></audio>
+    <audio id="backgroundMusic" loop src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=="></audio>
+
+    <script>
+        // Banco de frases para cada estilo musical
+        const lyricsDatabase = {
+            rock: [
+                "Guitarras rugindo no palco escuro",
+                "Sangue, suor e lágrimas na estrada",
+                "Amplificadores no volume máximo",
+                "Rebelde sem causa, sem direção",
+                "Noites sem fim, adrenalina pura",
+                "Solo que corta como uma faca",
+                "Riffs pesados, batidas fortes",
+                "Juventude perdida em acordes distorcidos",
+                "Palmas da multidão ecoando",
+                "Luzes piscando, energia elétrica",
+                "Cabelos longos balançando no vento",
+                "Levi's rasgada, jaqueta de couro",
+                "Espírito livre, alma rock'n'roll",
+                "Contra o sistema, contra as regras",
+                "Voz rouca, gritos de liberdade"
+            ],
+            rap: [
+                "Flow suave, rimas afiadas",
+                "Batida pesada, baixo estourando",
+                "Quebrada representada com orgulho",
+                "Versos que contam minha história",
+                "Rua é minha escola, minha universidade",
+                "Grafite nas paredes da cidade",
+                "Som do gueto ecoando forte",
+                "Luta diária pela sobrevivência",
+                "Sonhos de ouro em realidade cinza",
+                "Ritmo quente, poesia urbana",
+                "Microfone na mão, verdade na voz",
+                "Batalha de MCs, respeito é lei",
+                "No beat perfeito, encontro meu jeito",
+                "Da periferia para o mundo",
+                "Palavras são armas, rimas são tiros"
+            ],
+            funk: [
+                "Pancadão tocando no baile",
+                "Bunda no chão, rebolado gostoso",
+                "Som do tambor acelerando o coração",
+                "Pista cheia, galera animada",
+                "Levanta a mão, balança o corpo",
+                "Batida repetitiva, groove contagiante",
+                "Dança sensual, noite quente",
+                "Proibidão mas todo mundo canta",
+                "Favela representada com orgulho",
+                "Pegada pesada, grave estralando",
+                "Paredão treme, chão vibra",
+                "Grito de guerra da quebrada",
+                "Passe de mágica no ritmo",
+                "Mulheres empoderadas no comando",
+                "Funk é cultura, é resistência"
+            ],
+            pop: [
+                "Refrão grudento na cabeça",
+                "Batida dançante, melodia cativante",
+                "Amor, paixão, coração partido",
+                "Luzes do palco, glitter e glamour",
+                "Show pirotécnico, coreografia perfeita",
+                "Hit que toca em todas as rádios",
+                "Emoções em cada nota cantada",
+                "Produção impecável, estúdio de primeira",
+                "Voz doce que conquista multidões",
+                "Letras simples que todo mundo entende",
+                "Sucesso instantâneo, viral na internet",
+                "Cores vibrantes, clipe elaborado",
+                "Fãs gritando o nome do ídolo",
+                "Turnê mundial, estádios lotados",
+                "Momento pop, cultura de massa"
+            ],
+            eletronica: [
+                "Kicks pulsantes, hi-hats acelerados",
+                "Sintetizadores modulados no espaço",
+                "Bass drop que faz o corpo tremer",
+                "Pista de dança, luzes estroboscópicas",
+                "Build up, tensão, liberação",
+                "Frequências que atravessam a mente",
+                "DJ no comando, mixagem perfeita",
+                "Trance hipnótico, viagem sonora",
+                "Batidas 4/4, groove contínuo",
+                "Samplers, loops, efeitos digitais",
+                "Festival ao ar livre, pôr do sol",
+                "Cultura PLUR: paz, amor, unidade, respeito",
+                "Rave na floresta, natureza e tecnologia",
+                "Ecstasy musical, êxtase coletivo",
+                "Som que une pessoas de todos os lugares"
+            ],
+            sertanejo: [
+                "Violão afinado, modão de coração",
+                "Amor na roça, paixão no interior",
+                "Churrasco com os amigos, cerveja gelada",
+                "Estrada de terra, poeira e saudade",
+                "Cavalo no pasto, céu estrelado",
+                "Moda de viola, raiz brasileira",
+                "Festa no rancho, forró pé-de-serra",
+                "Amor correspondido, amor não correspondido",
+                "Cidade pequena, todo mundo se conhece",
+                "Botina, chapéu e jeans surrado",
+                "Luar do sertão iluminando a noite",
+                "Causos contados na varanda",
+                "Cheiro de mato depois da chuva",
+                "Vida simples, valores verdadeiros",
+                "Saudade da terra, saudade da mãe"
+            ],
+            trap: [
+                "Auto-tune na voz, flow melódico",
+                "808 pesado, hi-hats rolantes",
+                "Fama, dinheiro, mulheres e problemas",
+                "Diamantes brilhando, correntes de ouro",
+                "De zero a herói, história real",
+                "Droga do sucesso, vício na fama",
+                "Contando notas, multiplicando os ganhos",
+                "Inimigos invejosos, haters falando",
+                "Lamborghini na garagem, mansão na praia",
+                "Tatuagens contando minha jornada",
+                "No estúdio até o amanhecer",
+                "Drible na vida como Neymar",
+                "Trap nacional dominando as paradas",
+                "Vibe pesada, energia negativa",
+                "Do gueto para as paradas de sucesso"
+            ],
+            reggae: [
+                "One love, uma só vibração",
+                "Batida relax, levitação mental",
+                "Paz, amor e unidade entre os irmãos",
+                "Contra o sistema, contra a opressão",
+                "Erva sagrada, elevação espiritual",
+                "Sol quente, mar azul, areia branca",
+                "Message music, consciência social",
+                "Baixo marcante, guitarra no skank",
+                "Rastafari, leão de Judá",
+                "Irie vibration, positive feeling",
+                "Red gold and green, cores da bandeira",
+                "Jah Rastafari, Deus vivo",
+                "Downpressor man, libertação",
+                "Música que cura, que une povos",
+                "Do Jamaica para o mundo inteiro"
+            ],
+            jazz: [
+                "Saxofone suave na madrugada",
+                "Harmonias complexas, improvisação livre",
+                "Clube fumacento, whisky na rocha",
+                "Contrabaixo caminhando, bateria sutil",
+                "Blue notes, soul da música",
+                "Standards eternos, reinterpretados",
+                "Piano elegante, acordes sofisticados",
+                "Voz aveludada, interpretação única",
+                "Jam session até o amanhecer",
+                "Swing que faz o corpo balançar",
+                "História contada através dos instrumentos",
+                "New Orleans, berço do jazz",
+                "Bebop rápido, cool jazz relaxado",
+                "Mestres do passado, lendas vivas",
+                "Linguagem universal sem fronteiras"
+            ],
+            blues: [
+                "Guitarra slide, voz sofrida",
+                "Dólar suado, trabalho pesado",
+                "Trem passando, saudade da mulher",
+                "Harmônica triste, lamento profundo",
+                "Mississippi delta, raiz do blues",
+                "12 compassos, estrutura clássica",
+                "Feeling, alma, verdade na música",
+                "Boteco velho, cerveja barata",
+                "Dívidas, problemas, má sorte",
+                "Chuva caindo, solidão na varanda",
+                "Call and response, conversa musical",
+                "Pés descalços, estrada de terra",
+                "Alma pesada, coração partido",
+                "Da plantação de algodão para o mundo",
+                "Música que cura a dor de viver"
+            ]
+        };
+
+        // Efeitos sonoros (sintetizados em tempo real)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playClickSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        function playGenerateSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.3);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        // Música de fundo (sintetizada)
+        let backgroundMusicOscillator = null;
+        let backgroundMusicGain = null;
+        let isMusicPlaying = false;
+
+        function startBackgroundMusic() {
+            if (isMusicPlaying) return;
+            
+            backgroundMusicOscillator = audioContext.createOscillator();
+            backgroundMusicGain = audioContext.createGain();
+            
+            backgroundMusicOscillator.connect(backgroundMusicGain);
+            backgroundMusicGain.connect(audioContext.destination);
+            
+            backgroundMusicOscillator.type = 'sawtooth';
+            backgroundMusicOscillator.frequency.setValueAtTime(220, audioContext.currentTime);
+            
+            // Padrão de acordes simples
+            const chordPattern = [220, 165, 196, 147, 165, 220, 196, 165];
+            let currentChord = 0;
+            
+            setInterval(() => {
+                backgroundMusicOscillator.frequency.setValueAtTime(
+                    chordPattern[currentChord % chordPattern.length], 
+                    audioContext.currentTime
+                );
+                currentChord++;
+            }, 500);
+            
+            backgroundMusicGain.gain.setValueAtTime(document.getElementById('volumeControl').value, audioContext.currentTime);
+            
+            backgroundMusicOscillator.start();
+            isMusicPlaying = true;
+        }
+
+        function stopBackgroundMusic() {
+            if (!isMusicPlaying) return;
+            
+            backgroundMusicGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+            setTimeout(() => {
+                backgroundMusicOscillator.stop();
+                backgroundMusicOscillator = null;
+                backgroundMusicGain = null;
+                isMusicPlaying = false;
+            }, 500);
+        }
+
+        // Função para criar estrelas no fundo
+        function createStars() {
+            const background = document.getElementById('background');
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                const size = Math.random() * 3;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                background.appendChild(star);
+            }
+        }
+
+        // Função para gerar letra da música
+        function generateLyrics(style) {
+            const phrases = lyricsDatabase[style];
+            if (!phrases) return "Estilo musical não encontrado!";
+            
+            let lyrics = "";
+            const verseCount = 4; // Número de versos
+            const linesPerVerse = 4; // Linhas por verso
+            
+            for (let v = 0; v < verseCount; v++) {
+                for (let l = 0; l < linesPerVerse; l++) {
+                    const randomIndex = Math.floor(Math.random() * phrases.length);
+                    lyrics += phrases[randomIndex] + "\n";
+                }
+                lyrics += "\n"; // Espaço entre versos
+            }
+            
+            // Adicionar refrão (repetido)
+            const chorusLines = 4;
+            let chorus = "";
+            for (let c = 0; c < chorusLines; c++) {
+                const randomIndex = Math.floor(Math.random() * phrases.length);
+                chorus += phrases[randomIndex] + "\n";
+            }
+            
+            lyrics = `[VERSO 1]\n${lyrics}\n[REFRAO]\n${chorus}\n[VERSO 2]\n${lyrics.split('\n').slice(8, 16).join('\n')}\n\n[REFRAO]\n${chorus}\n[PONTE]\n${phrases[Math.floor(Math.random() * phrases.length)]}\n${phrases[Math.floor(Math.random() * phrases.length)]}\n\n[REFRAO FINAL]\n${chorus}`;
+            
+            return lyrics;
+        }
+
+        // Inicialização quando a página carrega
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            
+            // Elementos DOM
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const musicStyle = document.getElementById('musicStyle');
+            const lyrics = document.getElementById('lyrics');
+            const loading = document.getElementById('loading');
+            const playMusicBtn = document.getElementById('playMusicBtn');
+            const stopMusicBtn = document.getElementById('stopMusicBtn');
+            const volumeControl = document.getElementById('volumeControl');
+            
+            // Event listeners
+            generateBtn.addEventListener('click', function() {
+                playGenerateSound();
+                loading.style.display = 'block';
+                
+                setTimeout(() => {
+                    const style = musicStyle.value;
+                    const newLyrics = generateLyrics(style);
+                    lyrics.textContent = newLyrics;
+                    loading.style.display = 'none';
+                }, 1500);
+            });
+            
+            copyBtn.addEventListener('click', function() {
+                playClickSound();
+                navigator.clipboard.writeText(lyrics.textContent)
+                    .then(() => {
+                        alert('Letra copiada para a área de transferência!');
+                    })
+                    .catch(err => {
+                        console.error('Erro ao copiar: ', err);
+                    });
+            });
+            
+            clearBtn.addEventListener('click', function() {
+                playClickSound();
+                lyrics.textContent = 'SUA LETRA APARECERÁ AQUI...';
+            });
+            
+            playMusicBtn.addEventListener('click', function() {
+                playClickSound();
+                startBackgroundMusic();
+            });
+            
+            stopMusicBtn.addEventListener('click', function() {
+                playClickSound();
+                stopBackgroundMusic();
+            });
+            
+            volumeControl.addEventListener('input', function() {
+                if (backgroundMusicGain) {
+                    backgroundMusicGain.gain.setValueAtTime(this.value, audioContext.currentTime);
+                }
+            });
+            
+            // Efeito de clique em todos os botões
+            document.querySelectorAll('button').forEach(button => {
+                button.addEventListener('click', playClickSound);
+            });
+        });
+    </script>
+</body>
+</html>
